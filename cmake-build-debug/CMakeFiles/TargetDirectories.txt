@@ -1,0 +1,3 @@
+C:/Users/tirea/CLionProjects/u/cmake-build-debug/CMakeFiles/u.dir
+C:/Users/tirea/CLionProjects/u/cmake-build-debug/CMakeFiles/edit_cache.dir
+C:/Users/tirea/CLionProjects/u/cmake-build-debug/CMakeFiles/rebuild_cache.dir
