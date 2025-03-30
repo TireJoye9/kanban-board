@@ -69,6 +69,7 @@ void Display_board(NodePtr Head)
     strcpy(Head->item[0], "3060 RTX");
     Head->number_of_items = 1;
     Head->link = NULL;
+    Head->PreviousLink = NULL;
 
     NodePtr current = NULL;
     //2nd node
@@ -81,6 +82,8 @@ void Display_board(NodePtr Head)
     current->link = NULL;
     //Our head link, now points to this link, connecting them
     Head->link = current;
+    //Links back to Previous Link
+    current->PreviousLink = Head;
 
     NodePtr current2 = NULL;
     // 3rd node
@@ -94,6 +97,8 @@ void Display_board(NodePtr Head)
     current2->link = NULL;
     //we link our previous node to this current node
     current->link = current2;
+    //Links current2 back to current
+    current2->PreviousLink = current;
 
     NodePtr current3 = NULL;
     //4th node
@@ -106,6 +111,8 @@ void Display_board(NodePtr Head)
     current3->link = NULL;
     //Links current2 to current 3
     current2->link = current3;
+    //Links current3 back to current2
+    current3->PreviousLink = current2;
 
     Print_board(Head);
 /*
@@ -207,9 +214,10 @@ void Edit_board(NodePtr Head) {
         printf("Enter new name for item '%s' ", item_to_edit);
         fgets(item_to_edit, 20, stdin);
 
+        default:
+            printf("Enter valid option");
+
     }
-
-
 }
 
 
