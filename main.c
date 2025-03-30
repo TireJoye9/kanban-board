@@ -21,10 +21,15 @@ int main(void) {
     printf("Enter your choice (1 - 5): ");
     scanf("%d", &choice);
 
-    switch (choice) {
-        case 1:
-            Display_board(Head);
-    }
+
+       switch (choice) {
+            case 1:
+                Display_board(Head);
+            break;
+            case 2:
+                Edit_board(Head);
+            break;
+        }
 
 
 
