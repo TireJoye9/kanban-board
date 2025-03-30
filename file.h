@@ -9,14 +9,14 @@
 #define FILE_H
 
 
-//Create the Struct with 2 self-referential structs
+//Create the Struct with  self-referential struct
 //创建具有 2 个自引用结构的结构
  typedef struct node {
 
      char name[20]; //Each node contains a name
      char item[3][20]; //Holds users item //Make 2d array holds max 3 items
      int number_of_items; //Mainly used to tell for loop how many times to iterate as each user has different number of items
-     struct node *link;  //creates a self-referential struct is a pointer, it points to the next user
+     struct node *link;  //creates a self-referential struct is a pointer, it points to the next user, links together nodes
  }node;
 
 
