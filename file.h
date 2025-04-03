@@ -68,14 +68,14 @@ void Print_board(NodePtr Head) {
     }
 }
 
-void Print_Display_board(NodePtr Head)
- {
+// Create a default dashboard with hardcoded sample data.
+// Originally named Print_Display_board, now returns the list for reuse.
+NodePtr create_default_board(void)
+{
     //
-    printf("==== Display Board ====\n");
-    printf("\n");
     //Creating linked list for Display board.
     //create memory for first node
-    Head = NULL;
+    NodePtr Head = NULL;
     Head = malloc(sizeof(Node));
     //Add data into linked list
     strcpy(Head->name, "Nick:");
@@ -127,7 +127,9 @@ void Print_Display_board(NodePtr Head)
     //Links current3 back to current2
     current3->PreviousLink = current2;
 
-    Print_board(Head);
+    return Head;
+
+
 /*
     free(Head);
     free(current);
@@ -136,7 +138,7 @@ void Print_Display_board(NodePtr Head)
     */
  }
 
-void Load_board(NodePtr Head) {
+void Load_board(NodePtr *Head) {
     char FileName[20];
     printf("==== Load Board ====\n");
     printf("Enter filename (ending in .dat): ");
@@ -152,12 +154,12 @@ void Load_board(NodePtr Head) {
     }
 
     // Release the old linked list
-    while (Head != NULL) {
-        NodePtr temp = Head;
-        Head = (Head)->link;
+    while (*Head != NULL) {
+        NodePtr temp = *Head;
+        *Head = (*Head)->link;
         free(temp);
     }
-    Head = NULL; // Make sure the Head is cleared
+    // Make sure the Head is cleared
 
     NodePtr current = NULL;
     char line[100];
@@ -177,11 +179,12 @@ void Load_board(NodePtr Head) {
             newNode->number_of_items = 0;
             newNode->link = NULL;
             newNode->PreviousLink = current;
-            if (Head == NULL) {
-                Head = newNode;
+            if (*Head == NULL) {
+                *Head = newNode;
             } else {
                 current->link = newNode;
             }
+
             current = newNode;
         } else if (current != NULL && current->number_of_items < 3) {
             printf("Adding item to %s: %s\n", current->name, line); ///Debug information
@@ -323,3 +326,4 @@ void Edit_board(NodePtr Head) {
 
 
 #endif //FILE_H
+
