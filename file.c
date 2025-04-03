@@ -8,7 +8,7 @@ void menu(void)
     printf("1. Display Board\n");
     printf("2. Load Board from a file\n");
     printf("3. Edit Board\n");
-    printf("4. Edit Board\n"); // 保留组员的重复选项，可根据需要改为其他功能
+    printf("4. Edit Board\n"); 
     printf("5. Save board to a file\n");
     printf("6. Quit\n");
 }
@@ -36,7 +36,7 @@ void Display_board(NodePtr *Head) {
 
     Print_board(*Head);
 
-    // 创建默认看板
+   // Create a default dashboard
     *Head = malloc(sizeof(Node));
     strcpy((*Head)->name, "Nick:");
     strcpy((*Head)->item[0], "3060 RTX");
@@ -78,8 +78,8 @@ void Load_board(NodePtr *Head) {
     printf("==== Load Board ====\n");
     printf("Enter filename (ending in .dat): ");
     scanf("%s", FileName);
-    FileName[strcspn(FileName, "\n")] = '\0'; // 移除换行符
-    getchar(); // 清除输入缓冲区中的换行符
+    FileName[strcspn(FileName, "\n")] = '\0'; // Remove newline characters
+    getchar(); // Clear the newline character in the input buffer
 
     // 添加绝对路径
     char fullPath[100] = "C:\\Users\\huang\\Desktop\\assignment3xiujuntire-TireBranch\\";
@@ -93,21 +93,21 @@ void Load_board(NodePtr *Head) {
         return;
     }
 
-    // 释放旧链表
+    // Release the old linked list
     while (*Head != NULL) {
         NodePtr temp = *Head;
         *Head = (*Head)->link;
         free(temp);
     }
-    *Head = NULL; // 确保 Head 被清空
+    *Head = NULL; // Make sure the Head is cleared
 
     NodePtr current = NULL;
     char line[100];
     while (fgets(line, sizeof(line), fp) != NULL) {
         remove_newline(line);
-        printf("Processing line: '%s'\n", line); // 调试信息
+        printf("Processing line: '%s'\n", line); 
         if (strchr(line, ':') != NULL) {
-            printf("Found list name: %s\n", line); // 调试信息
+            printf("Found list name: %s\n", line); //Debug information
             NodePtr newNode = malloc(sizeof(Node));
             if (newNode == NULL) {
                 printf("Memory allocation failed\n");
@@ -126,7 +126,7 @@ void Load_board(NodePtr *Head) {
             }
             current = newNode;
         } else if (current != NULL && current->number_of_items < 3) {
-            printf("Adding item to %s: %s\n", current->name, line); // 调试信息
+            printf("Adding item to %s: %s\n", current->name, line); ///Debug information
             strncpy(current->item[current->number_of_items], line, sizeof(current->item[0]) - 1);
             current->item[current->number_of_items][sizeof(current->item[0]) - 1] = '\0';
             current->number_of_items++;
@@ -168,7 +168,7 @@ void Edit_board(NodePtr Head) {
         printf("4. Return to main menu\n");
         printf("Enter your option: ");
         scanf("%d", &option);
-        getchar(); // 清除换行符
+        getchar(); 
 
         switch (option) {
             case 1:
@@ -221,7 +221,7 @@ void Edit_board(NodePtr Head) {
             default:
                 printf("Enter valid option\n");
         }
-        name_found = false; // 重置标志
+        name_found = false; 
     }
 }
 
@@ -230,7 +230,7 @@ void Save_board(NodePtr Head) {
     printf("==== Save Board ====\n");
     printf("Enter filename (ending in .dat): ");
     scanf("%s", FileName);
-    getchar(); // 清除换行符
+    getchar(); 
 
     FILE *fp = fopen(FileName, "w");
     if (fp == NULL) {
