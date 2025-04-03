@@ -76,7 +76,7 @@ int main(void) {
 
         switch (choice) {
             case 1:
-                Print_Display_board(&Head);
+                Print_board(Head);
             break;
             case 2:
                 Load_board(&Head);
