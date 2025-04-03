@@ -2,9 +2,31 @@
 // Created by tirea on 27/03/2025.
 //
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <stdbool.h>
 
 #ifndef FILE_H
 #define FILE_H
+
+
+//Create the Struct with 2 self-referential structs
+//创建具有 2 个自引用结构的结构
+ typedef struct node {
+
+     char name[20]; //Each node contains a name
+     char item[3][20]; //Holds users item //Make 2d array holds max 3 items
+     int number_of_items; //Mainly used to tell for loop how many times to iterate as each user has different number of items
+     struct node *link;  //creates a self-referential struct is a pointer, it points to the next user
+     struct node *PreviousLink;
+ }node;
+
+
+//替换为 UserNode，因此我们不需要一直键入 struct node。
+//Replaced struct node to UserNode so we do not need to keep typing struct node.
+typedef struct node Node;
+typedef Node *NodePtr;
+
 
 //Prints out Menu
 void menu(void)
@@ -17,18 +39,193 @@ void menu(void)
   printf("5. Save board to a file\n");
   printf("6. Quit\n");
 }
+//Function To print out linked list
+void Print_board(NodePtr Head) {
 
-//Create the Struct with 2 self referencial structs
- typedef struct {
+    //Want to display this linked list
+    NodePtr ptr = NULL;
+    ptr = Head;
+    while (ptr != NULL ) {
+        printf("%s\n", ptr->name);
+        //Iterates over number of Items each node has.
+        for (int i = 0; i < ptr->number_of_items; i++) {
+            printf("    -%s\n", ptr->item[i]);
+        }
+        ptr = ptr->link;
+    }
+}
 
-    char name[20]; //Holds users name
-    char item[20]; //Holds users item
-    struct usernode *next_userPtr;  //creates a self referential struct is a pointer, it points to the next user
-    struct usernode *next_itemPtr;  //creates a self referential struct is a pointer, it points to the next item
-}usernode;
+void Display_board(NodePtr Head)
+ {
+    //
+    printf("==== Display Board ====\n");
+    printf("\n");
+    //Creating linked list for Display board.
+    //create memory for first node
+    Head = NULL;
+    Head = malloc(sizeof(Node));
+    //Add data into linked list
+    strcpy(Head->name, "Nick:");
+    strcpy(Head->item[0], "3060 RTX");
+    Head->number_of_items = 1;
+    Head->link = NULL;
+    Head->PreviousLink = NULL;
 
-typedef struct usernode UserNode; //Replaced struct usernode to
-typedef UserNode *UserNodePtr;
+    NodePtr current = NULL;
+    //2nd node
+    current = malloc(sizeof(Node));
+    //Adds in data
+    strcpy(current->name, "Tim");
+    strcpy(current->item[0], "Quest 2");
+    current->number_of_items = 1;
+    //2nd node next node is null
+    current->link = NULL;
+    //Our head link, now points to this link, connecting them
+    Head->link = current;
+    //Links back to Previous Link
+    current->PreviousLink = Head;
+
+    NodePtr current2 = NULL;
+    // 3rd node
+    current2 = malloc(sizeof(Node));
+    //adds in data
+    strcpy(current2->name, "Dante");
+    strcpy(current2->item[0], "Oculus Quest 1");
+    strcpy(current2->item[1], "3070 RTX");
+    current2->number_of_items = 2;
+    //link after current2 doesn't exist , so its null
+    current2->link = NULL;
+    //we link our previous node to this current node
+    current->link = current2;
+    //Links current2 back to current
+    current2->PreviousLink = current;
+
+    NodePtr current3 = NULL;
+    //4th node
+    current3 = malloc(sizeof(Node));
+    strcpy(current3->name, "Abey");
+    strcpy(current3->item[0], "Oculus Pro");
+    strcpy(current3->item[1], "Oculus Quest 1");
+    current3->number_of_items = 2;
+    //Linked to nothing
+    current3->link = NULL;
+    //Links current2 to current 3
+    current2->link = current3;
+    //Links current3 back to current2
+    current3->PreviousLink = current2;
+
+    Print_board(Head);
+/*
+    free(Head);
+    free(current);
+    free(current2);
+    free(current3);
+    */
+ }
+
+void Load_board(NodePtr Head) {
+
+    char FileName[20];
+    printf("==== Load Board ====\n");
+    printf("Enter filename (ending in .dat): ");
+    scanf("%s", FileName);
+
+    FILE * fp;
+    if ((fp = fopen("%s, FileName", "r")) == NULL) {
+        printf("Error could not open file %s.\n", FileName);
+    }
+    else {
+
+    }
+
+}
+
+//  Function to remove new line from fgets
+void remove_newline(char string[100]) {
+
+    while (string[strlen(string) - 1] != '\n') {
+        string[strlen(string) - 1] = '\0';
+    }
+}
+
+void Edit_board(NodePtr Head) {
+
+    //Flag to see if name was found in linked list
+    bool name_found;
+    //Variable to hold user option
+    int option;
+    //Pointer of type struct node used to get values from linked list
+    NodePtr ptr;
+
+    ptr = Head;
+    char name_to_edit[20];
+    char item_to_edit[20];
+    printf("==== Edit Board ====\n");
+    printf("Enter the name of the list to edit:");
+    fgets(name_to_edit, 20, stdin);
+    remove_newline(name_to_edit);
+
+    while (Head != NULL) {
+        //If name is found set flag to true and leave loop
+        if ((strcasecmp(ptr->name, name_to_edit)) == 0) {
+            name_found = true;
+            break;
+        }
+        //go through next node in linked list
+        ptr = ptr->link;
+        name_found = false;
+    }
+
+
+    if (name_found == false) {
+        printf("Could not find name '%s' in the list",name_to_edit );
+
+    }
+    else {
+        printf("Options");
+        printf("1. Edit an item");
+        printf("2. Add a new item");
+        printf("3. Delete an item");
+        printf("4. Return to main menu");
+        printf("Enter your option:");
+        scanf("%d", &option );
+    }
+
+    //We reset name found flag as I want to use it in code below
+    name_found = NULL;
+
+    switch (option) {
+        case 1:
+            printf("Enter the name of the item to edit:");
+            fgets(item_to_edit, 20, stdin);
+            while (Head != NULL) {
+                //If name is found set flag to true and leave loop
+                //Going to have to find out how to keep track of items in the linked list
+                if ((strcasecmp(ptr->item[0], name_to_edit)) == 0) {
+                    name_found = true;
+                    break;
+                }
+                //go through next node in linked list
+                ptr = ptr->link;
+                name_found = false;
+
+            }
+        remove_newline(item_to_edit);
+        printf("Enter new name for item '%s' ", item_to_edit);
+        fgets(item_to_edit, 20, stdin);
+
+        default:
+            printf("Enter valid option");
+
+    }
+}
+
+
+
+
+
+
+
 
 
 
