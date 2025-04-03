@@ -36,7 +36,7 @@ void menu(void)
   printf("Menu:\n");
   printf("1. Display Board\n");
   printf("2. Load Board from a file\n");
-  printf("3. Edit Board\n");
+  printf("3. Edit List\n");
   printf("4. Edit Board\n");
   printf("5. Save board to a file\n");
   printf("6. Quit\n");
@@ -68,7 +68,7 @@ void Print_board(NodePtr Head) {
     }
 }
 
-void Display_board(NodePtr Head)
+void Print_Display_board(NodePtr Head)
  {
     //
     printf("==== Display Board ====\n");
@@ -136,7 +136,7 @@ void Display_board(NodePtr Head)
     */
  }
 
-void Load_board(NodePtr *Head) {
+void Load_board(NodePtr Head) {
     char FileName[20];
     printf("==== Load Board ====\n");
     printf("Enter filename (ending in .dat): ");
@@ -144,12 +144,7 @@ void Load_board(NodePtr *Head) {
     FileName[strcspn(FileName, "\n")] = '\0'; // Remove newline characters
     getchar(); // Clear the newline character in the input buffer
 
-    // 添加绝对路径
-    char fullPath[100] = "C:\\Users\\huang\\Desktop\\assignment3xiujuntire-TireBranch\\";
-    strcat(fullPath, FileName);
-    printf("Trying to open file at: %s\n", fullPath);
-
-    FILE *fp = fopen(fullPath, "r");
+    FILE *fp = fopen(FileName, "r");
     if (fp == NULL) {
         printf("Error could not open file %s.\n", FileName);
         perror("Detailed error");
@@ -157,18 +152,18 @@ void Load_board(NodePtr *Head) {
     }
 
     // Release the old linked list
-    while (*Head != NULL) {
-        NodePtr temp = *Head;
-        *Head = (*Head)->link;
+    while (Head != NULL) {
+        NodePtr temp = Head;
+        Head = (Head)->link;
         free(temp);
     }
-    *Head = NULL; // Make sure the Head is cleared
+    Head = NULL; // Make sure the Head is cleared
 
     NodePtr current = NULL;
     char line[100];
     while (fgets(line, sizeof(line), fp) != NULL) {
         remove_newline(line);
-        printf("Processing line: '%s'\n", line); 
+        printf("Processing line: '%s'\n", line);
         if (strchr(line, ':') != NULL) {
             printf("Found list name: %s\n", line); //Debug information
             NodePtr newNode = malloc(sizeof(Node));
@@ -182,8 +177,8 @@ void Load_board(NodePtr *Head) {
             newNode->number_of_items = 0;
             newNode->link = NULL;
             newNode->PreviousLink = current;
-            if (*Head == NULL) {
-                *Head = newNode;
+            if (Head == NULL) {
+                Head = newNode;
             } else {
                 current->link = newNode;
             }
@@ -199,12 +194,13 @@ void Load_board(NodePtr *Head) {
 }
 
 
+
     void Save_board(NodePtr Head) {
     char FileName[20];
     printf("==== Save Board ====\n");
     printf("Enter filename (ending in .dat): ");
     scanf("%s", FileName);
-    getchar(); 
+    getchar();
 
     FILE *fp = fopen(FileName, "w");
     if (fp == NULL) {
@@ -226,6 +222,8 @@ void Load_board(NodePtr *Head) {
 
 
 void Edit_board(NodePtr Head) {
+
+    //Linked list can only be displayed within display
     bool name_found = false;
     int option;
     NodePtr ptr = Head;
