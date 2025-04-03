@@ -1,34 +1,43 @@
 #include <stdio.h>
-#include <stdlib.h>
 #include "file.h"
 
+//Kanban Board Program
 int main(void) {
-    int choice = 0;
-    char inputBuffer[100];
-
-    // Create a sample list node for testing input
-    UserNode myListNode = { "Sample List", "", NULL, NULL };
-    UserNodePtr myList = &myListNode;  // Pointer to that node
+    int choice;
+    NodePtr Head = NULL;
 
     while (1) {
-        menu();  // Show menu
-        printf("Please enter your choice (1-7): ");
-        if (fgets(inputBuffer, sizeof(inputBuffer), stdin) != NULL) {
-            choice = atoi(inputBuffer);  // Convert input to int
-        }
+        menu();
+        printf("Enter your choice (1 - 6): ");
+        scanf("%d", &choice);
+        getchar(); // 清除换行符
 
         switch (choice) {
-
+            case 1:
+                Display_board(&Head);
+            break;
+            case 2:
+                Load_board(&Head);
+            break;
+            case 3:
+                Edit_board(Head);
+            break;
+            case 4:
+                Edit_board(Head); // 保留组员的重复选项，可改为其他功能
+            break;
+            case 5:
+                Save_board(Head);
+            break;
             case 6:
                 printf("Exiting program.\n");
-            return 0;  // Exit the loop and program
-
-            case 7:
-                inputNewItem(myList);  // Add new item to the list
-            break;
-
+            while (Head != NULL) {
+                NodePtr temp = Head;
+                Head = Head->link;
+                free(temp);
+            }
+            return 0;
             default:
-                printf("11111111.\n");  // For options 1-5
+                printf("Invalid choice\n");
         }
     }
 
