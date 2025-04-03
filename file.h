@@ -1,13 +1,15 @@
 //
 // Created by tirea on 27/03/2025.
+
+
+#ifndef FILE_H
+#define FILE_H
+
 //
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
-
-#ifndef FILE_H
-#define FILE_H
 
 
 //Create the Struct with 2 self-referential structs
@@ -123,100 +125,190 @@ void Display_board(NodePtr Head)
     */
  }
 
-void Load_board(NodePtr Head) {
-
+void Load_board(NodePtr *Head) {
     char FileName[20];
     printf("==== Load Board ====\n");
     printf("Enter filename (ending in .dat): ");
     scanf("%s", FileName);
+    FileName[strcspn(FileName, "\n")] = '\0'; // Remove newline characters
+    getchar(); // Clear the newline character in the input buffer
 
-    FILE * fp;
-    if ((fp = fopen("%s, FileName", "r")) == NULL) {
+    // 添加绝对路径
+    char fullPath[100] = "C:\\Users\\huang\\Desktop\\assignment3xiujuntire-TireBranch\\";
+    strcat(fullPath, FileName);
+    printf("Trying to open file at: %s\n", fullPath);
+
+    FILE *fp = fopen(fullPath, "r");
+    if (fp == NULL) {
         printf("Error could not open file %s.\n", FileName);
+        perror("Detailed error");
+        return;
     }
-    else {
 
+    // Release the old linked list
+    while (*Head != NULL) {
+        NodePtr temp = *Head;
+        *Head = (*Head)->link;
+        free(temp);
     }
+    *Head = NULL; // Make sure the Head is cleared
 
+    NodePtr current = NULL;
+    char line[100];
+    while (fgets(line, sizeof(line), fp) != NULL) {
+        remove_newline(line);
+        printf("Processing line: '%s'\n", line); 
+        if (strchr(line, ':') != NULL) {
+            printf("Found list name: %s\n", line); //Debug information
+            NodePtr newNode = malloc(sizeof(Node));
+            if (newNode == NULL) {
+                printf("Memory allocation failed\n");
+                fclose(fp);
+                return;
+            }
+            strncpy(newNode->name, line, sizeof(newNode->name) - 1);
+            newNode->name[sizeof(newNode->name) - 1] = '\0';
+            newNode->number_of_items = 0;
+            newNode->link = NULL;
+            newNode->PreviousLink = current;
+            if (*Head == NULL) {
+                *Head = newNode;
+            } else {
+                current->link = newNode;
+            }
+            current = newNode;
+        } else if (current != NULL && current->number_of_items < 3) {
+            printf("Adding item to %s: %s\n", current->name, line); ///Debug information
+            strncpy(current->item[current->number_of_items], line, sizeof(current->item[0]) - 1);
+            current->item[current->number_of_items][sizeof(current->item[0]) - 1] = '\0';
+            current->number_of_items++;
+        }
+    }
+    fclose(fp);
 }
 
 //  Function to remove new line from fgets
 void remove_newline(char string[100]) {
-
-    while (string[strlen(string) - 1] != '\n') {
-        string[strlen(string) - 1] = '\0';
+        size_t len = strlen(string);
+        if (len > 0 && string[len - 1] == '\n' || string[len - 1] == '\r') {
+            string[len - 1] = '\0';
+            len--;
+        }
     }
+
+    void Save_board(NodePtr Head) {
+    char FileName[20];
+    printf("==== Save Board ====\n");
+    printf("Enter filename (ending in .dat): ");
+    scanf("%s", FileName);
+    getchar(); 
+
+    FILE *fp = fopen(FileName, "w");
+    if (fp == NULL) {
+        printf("Error could not open file %s.\n", FileName);
+        return;
+    }
+
+    NodePtr ptr = Head;
+    while (ptr != NULL) {
+        fprintf(fp, "%s\n", ptr->name);
+        for (int i = 0; i < ptr->number_of_items; i++) {
+            fprintf(fp, "%s\n", ptr->item[i]);
+        }
+        ptr = ptr->link;
+    }
+    fclose(fp);
 }
 
+
+
 void Edit_board(NodePtr Head) {
-
-    //Flag to see if name was found in linked list
-    bool name_found;
-    //Variable to hold user option
+    bool name_found = false;
     int option;
-    //Pointer of type struct node used to get values from linked list
-    NodePtr ptr;
-
-    ptr = Head;
+    NodePtr ptr = Head;
     char name_to_edit[20];
     char item_to_edit[20];
+
     printf("==== Edit Board ====\n");
-    printf("Enter the name of the list to edit:");
+    printf("Enter the name of the list to edit: ");
     fgets(name_to_edit, 20, stdin);
     remove_newline(name_to_edit);
 
-    while (Head != NULL) {
-        //If name is found set flag to true and leave loop
-        if ((strcasecmp(ptr->name, name_to_edit)) == 0) {
+    while (ptr != NULL) {
+        if (strcasecmp(ptr->name, name_to_edit) == 0) {
             name_found = true;
             break;
         }
-        //go through next node in linked list
         ptr = ptr->link;
-        name_found = false;
     }
 
-
-    if (name_found == false) {
-        printf("Could not find name '%s' in the list",name_to_edit );
-
-    }
-    else {
-        printf("Options");
-        printf("1. Edit an item");
-        printf("2. Add a new item");
-        printf("3. Delete an item");
-        printf("4. Return to main menu");
-        printf("Enter your option:");
-        scanf("%d", &option );
+    if (!name_found) {
+        printf("Could not find name '%s' in the list\n", name_to_edit);
+        return;
     }
 
-    //We reset name found flag as I want to use it in code below
-    name_found = NULL;
+    while (1) {
+        printf("Options:\n");
+        printf("1. Edit an item\n");
+        printf("2. Add a new item\n");
+        printf("3. Delete an item\n");
+        printf("4. Return to main menu\n");
+        printf("Enter your option: ");
+        scanf("%d", &option);
+        getchar(); 
 
-    switch (option) {
-        case 1:
-            printf("Enter the name of the item to edit:");
-            fgets(item_to_edit, 20, stdin);
-            while (Head != NULL) {
-                //If name is found set flag to true and leave loop
-                //Going to have to find out how to keep track of items in the linked list
-                if ((strcasecmp(ptr->item[0], name_to_edit)) == 0) {
-                    name_found = true;
-                    break;
+        switch (option) {
+            case 1:
+                printf("Enter the name of the item to edit: ");
+                fgets(item_to_edit, 20, stdin);
+                remove_newline(item_to_edit);
+                for (int i = 0; i < ptr->number_of_items; i++) {
+                    if (strcasecmp(ptr->item[i], item_to_edit) == 0) {
+                        printf("Enter new name for item '%s': ", item_to_edit);
+                        fgets(item_to_edit, 20, stdin);
+                        remove_newline(item_to_edit);
+                        strncpy(ptr->item[i], item_to_edit, sizeof(ptr->item[i]) - 1);
+                        ptr->item[i][sizeof(ptr->item[i]) - 1] = '\0';
+                        name_found = true;
+                        break;
+                    }
                 }
-                //go through next node in linked list
-                ptr = ptr->link;
-                name_found = false;
-
-            }
-        remove_newline(item_to_edit);
-        printf("Enter new name for item '%s' ", item_to_edit);
-        fgets(item_to_edit, 20, stdin);
-
-        default:
-            printf("Enter valid option");
-
+                if (!name_found) printf("Item not found\n");
+                break;
+            case 2:
+                if (ptr->number_of_items < 3) {
+                    printf("Enter the name of the new item: ");
+                    fgets(item_to_edit, 20, stdin);
+                    remove_newline(item_to_edit);
+                    strncpy(ptr->item[ptr->number_of_items], item_to_edit, sizeof(ptr->item[0]) - 1);
+                    ptr->item[ptr->number_of_items][sizeof(ptr->item[0]) - 1] = '\0';
+                    ptr->number_of_items++;
+                } else {
+                    printf("Cannot add more items, max limit reached\n");
+                }
+                break;
+            case 3:
+                printf("Enter the name of the item to delete: ");
+                fgets(item_to_edit, 20, stdin);
+                remove_newline(item_to_edit);
+                for (int i = 0; i < ptr->number_of_items; i++) {
+                    if (strcasecmp(ptr->item[i], item_to_edit) == 0) {
+                        for (int j = i; j < ptr->number_of_items - 1; j++) {
+                            strcpy(ptr->item[j], ptr->item[j + 1]);
+                        }
+                        ptr->number_of_items--;
+                        name_found = true;
+                        break;
+                    }
+                }
+                if (!name_found) printf("Item not found\n");
+                break;
+            case 4:
+                return;
+            default:
+                printf("Enter valid option\n");
+        }
+        name_found = false; 
     }
 }
 
