@@ -81,12 +81,7 @@ void Load_board(NodePtr *Head) {
     FileName[strcspn(FileName, "\n")] = '\0'; // Remove newline characters
     getchar(); // Clear the newline character in the input buffer
 
-    // 添加绝对路径
-    char fullPath[100] = "C:\\Users\\huang\\Desktop\\assignment3xiujuntire-TireBranch\\";
-    strcat(fullPath, FileName);
-    printf("Trying to open file at: %s\n", fullPath);
-
-    FILE *fp = fopen(fullPath, "r");
+    FILE *fp = fopen("FileName", "r");
     if (fp == NULL) {
         printf("Error could not open file %s.\n", FileName);
         perror("Detailed error");
