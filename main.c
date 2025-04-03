@@ -21,16 +21,25 @@ int main(void) {
     printf("Enter your choice (1 - 5): ");
     scanf("%d", &choice);
 
+    /*
 
-       switch (choice) {
+    while (1) {
+        switch (choice) {
             case 1:
                 Display_board(Head);
             break;
             case 2:
                 Edit_board(Head);
             break;
+            default:
+                printf("Default case is Matched.");
+            break;
         }
 
+        */
+    while (1) {
+        Display_board(Head);
+    }
 
 
 
@@ -39,5 +48,9 @@ int main(void) {
 
 
 
-    return 0;
-}
+
+
+
+        return 0;
+    }
+
