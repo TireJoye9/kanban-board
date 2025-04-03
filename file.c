@@ -81,7 +81,7 @@ void Load_board(NodePtr *Head) {
     FileName[strcspn(FileName, "\n")] = '\0'; // Remove newline characters
     getchar(); // Clear the newline character in the input buffer
 
-    FILE *fp = fopen("FileName", "r");
+    FILE *fp = fopen(FileName, "r");
     if (fp == NULL) {
         printf("Error could not open file %s.\n", FileName);
         perror("Detailed error");
