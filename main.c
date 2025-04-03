@@ -10,47 +10,48 @@ int main(void) {
     //takes input from user
     //获取用户的输入
     int choice;
-    NodePtr Head;
+    NodePtr Head = NULL;
+
 
     //displays menu options
     //显示菜单选项
     menu();
 
-    //Can use switch statement, so user can select any number from 1 or 2.
-    //可以使用 switch 语句，因此用户可以从 1 或 2 中选择任意数字。
-    printf("Enter your choice (1 - 5): ");
-    scanf("%d", &choice);
-
-    /*
-
+   //Kanban Board Program
     while (1) {
+        menu();
+        printf("Enter your choice (1 - 6): ");
+        scanf("%d", &choice);
+        getchar(); // 清除换行符
+
         switch (choice) {
             case 1:
-                Display_board(Head);
+                Display_board(&Head);
             break;
             case 2:
+                Load_board(&Head);
+            break;
+            case 3:
                 Edit_board(Head);
             break;
-            default:
-                printf("Default case is Matched.");
+            case 4:
+                Edit_board(Head); // 保留组员的重复选项，可改为其他功能
             break;
+            case 5:
+                Save_board(Head);
+            break;
+            case 6:
+                printf("Exiting program.\n");
+            while (Head != NULL) {
+                NodePtr temp = Head;
+                Head = Head->link;
+                free(temp);
+            }
+            return 0;
+            default:
+                printf("Invalid choice\n");
         }
-
-        */
-    while (1) {
-        Display_board(Head);
     }
 
-
-
-
-
-
-
-
-
-
-
-        return 0;
-    }
-
+    return 0;
+}
