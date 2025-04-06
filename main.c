@@ -13,11 +13,12 @@ int main(void) {
     int choice;
     NodePtr Head = NULL;
 
+    //Linked list is global
     //create memory for first node
     Head = NULL;
     Head = malloc(sizeof(Node));
     //Add data into linked list
-    strcpy(Head->name, "Nick:");
+    strcpy(Head->name, "Nick");
     strcpy(Head->item[0], "3060 RTX");
     Head->number_of_items = 1;
     Head->link = NULL;
@@ -76,13 +77,13 @@ int main(void) {
 
         switch (choice) {
             case 1:
-                Print_Display_board(&Head);
+                Print_Display_board(Head);
             break;
             case 2:
-                Load_board(&Head);
+                Load_board(Head);
             break;
             case 3:
-                Edit_board(Head);
+                Edit_List(Head);
             break;
             case 4:
                 Edit_board(Head); // 保留组员的重复选项，可改为其他功能
@@ -102,6 +103,4 @@ int main(void) {
                 printf("Invalid choice\n");
         }
     }
-
-    return 0;
 }

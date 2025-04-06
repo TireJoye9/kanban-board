@@ -33,7 +33,7 @@ typedef Node *NodePtr;
 //Prints out Menu
 void menu(void)
 {
-  printf("Menu:\n");
+  printf("==== Menu ====\n");
   printf("1. Display Board\n");
   printf("2. Load Board from a file\n");
   printf("3. Edit List\n");
@@ -70,71 +70,120 @@ void Print_board(NodePtr Head) {
 
 void Print_Display_board(NodePtr Head)
  {
-    //
-    printf("==== Display Board ====\n");
-    printf("\n");
-    //Creating linked list for Display board.
-    //create memory for first node
-    Head = NULL;
-    Head = malloc(sizeof(Node));
-    //Add data into linked list
-    strcpy(Head->name, "Nick:");
-    strcpy(Head->item[0], "3060 RTX");
-    Head->number_of_items = 1;
-    Head->link = NULL;
-    Head->PreviousLink = NULL;
-
-    NodePtr current = NULL;
-    //2nd node
-    current = malloc(sizeof(Node));
-    //Adds in data
-    strcpy(current->name, "Tim");
-    strcpy(current->item[0], "Quest 2");
-    current->number_of_items = 1;
-    //2nd node next node is null
-    current->link = NULL;
-    //Our head link, now points to this link, connecting them
-    Head->link = current;
-    //Links back to Previous Link
-    current->PreviousLink = Head;
-
-    NodePtr current2 = NULL;
-    // 3rd node
-    current2 = malloc(sizeof(Node));
-    //adds in data
-    strcpy(current2->name, "Dante");
-    strcpy(current2->item[0], "Oculus Quest 1");
-    strcpy(current2->item[1], "3070 RTX");
-    current2->number_of_items = 2;
-    //link after current2 doesn't exist , so its null
-    current2->link = NULL;
-    //we link our previous node to this current node
-    current->link = current2;
-    //Links current2 back to current
-    current2->PreviousLink = current;
-
-    NodePtr current3 = NULL;
-    //4th node
-    current3 = malloc(sizeof(Node));
-    strcpy(current3->name, "Abey");
-    strcpy(current3->item[0], "Oculus Pro");
-    strcpy(current3->item[1], "Oculus Quest 1");
-    current3->number_of_items = 2;
-    //Linked to nothing
-    current3->link = NULL;
-    //Links current2 to current 3
-    current2->link = current3;
-    //Links current3 back to current2
-    current3->PreviousLink = current2;
-
+    //Prints out display board to terminal
     Print_board(Head);
-/*
-    free(Head);
-    free(current);
-    free(current2);
-    free(current3);
-    */
  }
+
+
+
+void Edit_board(NodePtr Head) {
+    //Deleting nodes and adding them and so on.
+
+    int option;
+    char name_to_edit[100];
+    char new_name[100];
+    char delete_name[100];
+
+
+    while (1)
+    {
+        NodePtr ptr = NULL;
+        ptr = Head;
+        bool name_found = false;
+        printf("==== Options ====\n");
+        printf("1. Edit the name of a list\n");
+        printf("2. Add a new list\n");
+        printf("3. Delete a list\n");
+        printf("4. Return to main menu\n");
+        printf("Enter your option: ");
+        scanf("%d", &option);
+
+        switch (option) {
+            case 1:
+                printf("Enter the name of the list to edit:\n");
+            fflush(stdin);
+            fgets(name_to_edit, 100, stdin);
+            remove_newline(name_to_edit);
+            while ( ptr != NULL ) {
+
+                if ((strcasecmp(ptr->name, name_to_edit) == 0)) {
+                    name_found = true;
+                    break;
+                }
+                ptr = ptr->link;
+            }
+            if (name_found) {
+                printf("Enter a new name for list '%s':  ", ptr->name);
+                fgets(name_to_edit, 100, stdin);
+                remove_newline(name_to_edit);
+                //Ensure its null terminated
+                //19 is max characters that can be included, so last charaacter will always have a null
+                ptr->name[19] = '\0';
+                strcpy(ptr->name, name_to_edit);
+            }
+            else {
+                printf("Can't find list.\n");
+                return;
+            }
+            break;
+            case 2:
+
+                printf("Enter the name of the list to add:\n");
+            fflush(stdin);
+            fgets(new_name, 100, stdin);
+            remove_newline(new_name);
+                ptr = Head;
+               NodePtr NewNode = NULL;
+            NewNode = malloc(sizeof(Node));
+
+            //find last node
+            while ( ptr->link != NULL ) {
+                ptr = ptr->link;
+            }
+            ptr->link = NewNode;
+            NewNode->PreviousLink = ptr;
+            NewNode->link = NULL;
+            strcpy(NewNode->name, new_name);
+            break;
+            case 3:
+                printf("Enter the name of the list to delete: ");
+            fflush(stdin);
+            fgets(delete_name, 100, stdin);
+            remove_newline(delete_name);
+
+            while ( ptr != NULL ) {
+
+                if ((strcasecmp(ptr->name, delete_name) == 0)) {
+                    name_found = true;
+                    break;
+                }
+                ptr = ptr->link;
+            }
+            if (name_found) {
+                //created temporary pointer gave it address of ptr
+                NodePtr temp = ptr;
+                //previous ptr and the next pointer
+                //previousptr has address of node previous to ptr, I then used arrow notation to get the address
+                //of what it links to and make that link to the node ahead of ptr
+                //Then i freed ptr.
+                ptr->PreviousLink->link = ptr->link;
+                free(temp);
+                printf("Name deleted.\n");
+                return;
+            }
+             else  {
+                printf("Can't find list.\n");
+            }
+            break;
+            case 4:
+                return;
+            default:
+                printf("Invalid option.\n");
+            break;
+        }
+
+    }
+}
 
 void Load_board(NodePtr Head) {
     char FileName[20];
@@ -147,7 +196,7 @@ void Load_board(NodePtr Head) {
     FILE *fp = fopen(FileName, "r");
     if (fp == NULL) {
         printf("Error could not open file %s.\n", FileName);
-        perror("Detailed error");
+        perror("Detailed error\n");
         return;
     }
 
@@ -221,7 +270,7 @@ void Load_board(NodePtr Head) {
 
 
 
-void Edit_board(NodePtr Head) {
+void Edit_List(NodePtr Head) {
 
     //Linked list can only be displayed within display
     bool name_found = false;
@@ -231,6 +280,7 @@ void Edit_board(NodePtr Head) {
     char item_to_edit[20];
 
     printf("==== Edit Board ====\n");
+    label:
     printf("Enter the name of the list to edit: ");
     fgets(name_to_edit, 20, stdin);
     remove_newline(name_to_edit);
@@ -240,6 +290,7 @@ void Edit_board(NodePtr Head) {
             name_found = true;
             break;
         }
+        printf("Ptr-> name = %s, Name to edit = %s\n", ptr->name, name_to_edit); //for debugging
         ptr = ptr->link;
     }
 
@@ -247,14 +298,14 @@ void Edit_board(NodePtr Head) {
         printf("Could not find name '%s' in the list\n", name_to_edit);
         return;
     }
-
     while (1) {
+        name_found = false;
         printf("Options:\n");
         printf("1. Edit an item\n");
         printf("2. Add a new item\n");
         printf("3. Delete an item\n");
         printf("4. Return to main menu\n");
-        printf("Enter your option: ");
+        printf("Enter your option:\n");
         scanf("%d", &option);
         getchar(); 
 
@@ -265,7 +316,7 @@ void Edit_board(NodePtr Head) {
                 remove_newline(item_to_edit);
                 for (int i = 0; i < ptr->number_of_items; i++) {
                     if (strcasecmp(ptr->item[i], item_to_edit) == 0) {
-                        printf("Enter new name for item '%s': ", item_to_edit);
+                        printf("Enter new name for item '%s': ", ptr->item[i]);
                         fgets(item_to_edit, 20, stdin);
                         remove_newline(item_to_edit);
                         strncpy(ptr->item[i], item_to_edit, sizeof(ptr->item[i]) - 1);
@@ -299,7 +350,6 @@ void Edit_board(NodePtr Head) {
                         }
                         ptr->number_of_items--;
                         name_found = true;
-                        break;
                     }
                 }
                 if (!name_found) printf("Item not found\n");
@@ -308,6 +358,7 @@ void Edit_board(NodePtr Head) {
                 return;
             default:
                 printf("Enter valid option\n");
+            break;
         }
         name_found = false; 
     }
