@@ -69,6 +69,9 @@ int main(void) {
 
    //Kanban Board Program
     while (1) {
+        printf("=====================================\n");
+        printf("         KANBAN BOARD SYSTEM         \n");
+        printf("=====================================\n");
         menu();
         printf("Enter your choice (1 - 6): ");
         scanf("%d", &choice);
