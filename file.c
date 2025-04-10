@@ -3,7 +3,7 @@
 void menu(void);
 void Print_Display_board(NodePtr Head);
 void Print_board(NodePtr Head);
-void Load_board(NodePtr Head);
+void Load_board(NodePtr *Head);
 void Edit_board(NodePtr Head);
 void Save_board(NodePtr Head);
 void Edit_list(NodePtr Head);

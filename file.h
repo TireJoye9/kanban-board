@@ -1,5 +1,5 @@
 //
-// Created by tirea on 27/03/2025.
+// Created by tirea and Xijun on 27/03/2025.
 
 
 #ifndef FILE_H
@@ -282,6 +282,7 @@ void Load_board(NodePtr Head) {
             } else {
                 current->link = newNode;
             }
+
             current = newNode;
         } else if (current != NULL && current->number_of_items < 3) {
             printf("Adding item to %s: %s\n", current->name, line); ///Debug information
@@ -427,3 +428,4 @@ void Edit_List(NodePtr Head) {
 
 
 #endif //FILE_H
+
