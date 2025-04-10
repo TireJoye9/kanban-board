@@ -42,6 +42,33 @@ void menu(void)
   printf("6. Quit\n");
 }
 
+void deleteNode(NodePtr *headRef, NodePtr toDelete) {
+    // Check if the node to delete is NULL or the head is NULL
+    if (toDelete == NULL || headRef == NULL) {
+        return;
+    }
+
+    // If deleting the head node
+    if (*headRef == toDelete) {
+        *headRef = toDelete->link;  // Move head to the next node
+        if (*headRef != NULL) {
+            (*headRef)->PreviousLink = NULL;  // Set the new head's PreviousLink to NULL
+        }
+    } else {  // Deleting any other node
+        if (toDelete->PreviousLink != NULL) {
+            toDelete->PreviousLink->link = toDelete->link;
+        }
+        if (toDelete->link != NULL) {
+            toDelete->link->PreviousLink = toDelete->PreviousLink;
+        }
+    }
+
+    // Free the memory for the node
+    free(toDelete);
+    printf("Node deleted.\n");
+}
+
+
 
 //  Function to remove new line from fgets
 void remove_newline(char string[100]) {
@@ -104,6 +131,7 @@ void Edit_board(NodePtr Head) {
             fflush(stdin);
             fgets(name_to_edit, 100, stdin);
             remove_newline(name_to_edit);
+
             while ( ptr != NULL ) {
 
                 if ((strcasecmp(ptr->name, name_to_edit) == 0)) {
@@ -114,6 +142,7 @@ void Edit_board(NodePtr Head) {
             }
             if (name_found) {
                 printf("Enter a new name for list '%s':  ", ptr->name);
+                fflush(stdin);
                 fgets(name_to_edit, 100, stdin);
                 remove_newline(name_to_edit);
                 //Ensure its null terminated
@@ -132,19 +161,30 @@ void Edit_board(NodePtr Head) {
             fflush(stdin);
             fgets(new_name, 100, stdin);
             remove_newline(new_name);
-                ptr = Head;
-               NodePtr NewNode = NULL;
-            NewNode = malloc(sizeof(Node));
 
-            //find last node
-            while ( ptr->link != NULL ) {
-                ptr = ptr->link;
+            NodePtr NewNode = malloc(sizeof(Node));
+            if (NewNode == NULL) {
+                printf("Memory allocation error.\n");
+                return;
             }
-            ptr->link = NewNode;
-            NewNode->PreviousLink = ptr;
-            NewNode->link = NULL;
             strcpy(NewNode->name, new_name);
+            NewNode->link = NULL;
+
+            if (Head == NULL) {
+                // Empty list case
+                NewNode->PreviousLink = NULL;
+                Head = NewNode;
+            } else {
+                // Find last node
+                NodePtr ptr = Head;
+                while (ptr->link != NULL) {
+                    ptr = ptr->link;
+                }
+                ptr->link = NewNode;
+                NewNode->PreviousLink = ptr;
+            }
             break;
+
             case 3:
                 printf("Enter the name of the list to delete: ");
             fflush(stdin);
@@ -155,21 +195,32 @@ void Edit_board(NodePtr Head) {
 
                 if ((strcasecmp(ptr->name, delete_name) == 0)) {
                     name_found = true;
-                    break;
+                    break; 
                 }
                 ptr = ptr->link;
             }
             if (name_found) {
-                //created temporary pointer gave it address of ptr
                 NodePtr temp = ptr;
-                //previous ptr and the next pointer
-                //previousptr has address of node previous to ptr, I then used arrow notation to get the address
-                //of what it links to and make that link to the node ahead of ptr
-                //Then i freed ptr.
-                ptr->PreviousLink->link = ptr->link;
-                free(temp);
-                printf("Name deleted.\n");
-                return;
+
+                // If the node to delete is the head, update the head pointer
+                if (ptr->PreviousLink == NULL) {
+                    Head = ptr->link;  // Move head to next node
+                    if (Head != NULL) {
+                        Head->PreviousLink = NULL;  // Remove backward link
+                    }
+                } else {
+                    // Link previous node to next node
+                    ptr->PreviousLink->link = ptr->link;
+
+                    // If there's a next node, link it back to previous node
+                    if (ptr->link != NULL) {
+                        ptr->link->PreviousLink = ptr->PreviousLink;
+                    }
+                }
+
+                // Free the memory
+                free(ptr);
+                printf("Name Deleted\n");
             }
              else  {
                 printf("Can't find list.\n");
@@ -271,7 +322,6 @@ void Load_board(NodePtr Head) {
 
 
 void Edit_List(NodePtr Head) {
-
     //Linked list can only be displayed within display
     bool name_found = false;
     int option;
@@ -280,7 +330,6 @@ void Edit_List(NodePtr Head) {
     char item_to_edit[20];
 
     printf("==== Edit Board ====\n");
-    label:
     printf("Enter the name of the list to edit: ");
     fgets(name_to_edit, 20, stdin);
     remove_newline(name_to_edit);
@@ -298,20 +347,22 @@ void Edit_List(NodePtr Head) {
         printf("Could not find name '%s' in the list\n", name_to_edit);
         return;
     }
-    while (1) {
-        name_found = false;
-        printf("Options:\n");
-        printf("1. Edit an item\n");
-        printf("2. Add a new item\n");
-        printf("3. Delete an item\n");
-        printf("4. Return to main menu\n");
-        printf("Enter your option:\n");
-        scanf("%d", &option);
-        getchar(); 
 
-        switch (option) {
-            case 1:
-                printf("Enter the name of the item to edit: ");
+
+        while (1) {
+            name_found = false;
+            printf("Options:\n");
+            printf("1. Edit an item\n");
+            printf("2. Add a new item\n");
+            printf("3. Delete an item\n");
+            printf("4. Return to main menu\n");
+            printf("Enter your option:\n");
+            scanf("%d", &option);
+            getchar();
+
+            switch (option) {
+                case 1:
+                    printf("Enter the name of the item to edit: ");
                 fgets(item_to_edit, 20, stdin);
                 remove_newline(item_to_edit);
                 for (int i = 0; i < ptr->number_of_items; i++) {
@@ -327,20 +378,20 @@ void Edit_List(NodePtr Head) {
                 }
                 if (!name_found) printf("Item not found\n");
                 break;
-            case 2:
-                if (ptr->number_of_items < 3) {
-                    printf("Enter the name of the new item: ");
-                    fgets(item_to_edit, 20, stdin);
-                    remove_newline(item_to_edit);
-                    strncpy(ptr->item[ptr->number_of_items], item_to_edit, sizeof(ptr->item[0]) - 1);
-                    ptr->item[ptr->number_of_items][sizeof(ptr->item[0]) - 1] = '\0';
-                    ptr->number_of_items++;
-                } else {
-                    printf("Cannot add more items, max limit reached\n");
-                }
+                case 2:
+                    if (ptr->number_of_items < 3) {
+                        printf("Enter the name of the new item: ");
+                        fgets(item_to_edit, 20, stdin);
+                        remove_newline(item_to_edit);
+                        strncpy(ptr->item[ptr->number_of_items], item_to_edit, sizeof(ptr->item[0]) - 1);
+                        ptr->item[ptr->number_of_items][sizeof(ptr->item[0]) - 1] = '\0';
+                        ptr->number_of_items++;
+                    } else {
+                        printf("Cannot add more items, max limit reached\n");
+                    }
                 break;
-            case 3:
-                printf("Enter the name of the item to delete: ");
+                case 3:
+                    printf("Enter the name of the item to delete: ");
                 fgets(item_to_edit, 20, stdin);
                 remove_newline(item_to_edit);
                 for (int i = 0; i < ptr->number_of_items; i++) {
@@ -354,15 +405,17 @@ void Edit_List(NodePtr Head) {
                 }
                 if (!name_found) printf("Item not found\n");
                 break;
-            case 4:
-                return;
-            default:
-                printf("Enter valid option\n");
-            break;
+                case 4:
+                    return;
+                default:
+                    printf("Enter valid option\n");
+                break;
+            }
+            name_found = false;
         }
-        name_found = false; 
     }
-}
+
+
 
 
 
