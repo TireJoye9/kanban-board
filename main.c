@@ -12,12 +12,14 @@ int main(void) {
     //获取用户的输入
     int choice;
     NodePtr Head = NULL;
+    NodePtr *HeadPtr = NULL;
 
+    //Linked list is global
     //create memory for first node
     Head = NULL;
     Head = malloc(sizeof(Node));
     //Add data into linked list
-    strcpy(Head->name, "Nick:");
+    strcpy(Head->name, "Nick");
     strcpy(Head->item[0], "3060 RTX");
     Head->number_of_items = 1;
     Head->link = NULL;
@@ -82,13 +84,13 @@ int main(void) {
                 Print_board(Head);
             break;
             case 2:
-                Load_board(&Head);
+                Load_board(Head);
             break;
             case 3:
-                Edit_board(Head);
+                Edit_List(Head);
             break;
             case 4:
-                Edit_board(Head); // 保留组员的重复选项，可改为其他功能
+                Edit_board(Head ); // 保留组员的重复选项，可改为其他功能
             break;
             case 5:
                 Save_board(Head);
