@@ -84,13 +84,13 @@ int main(void) {
                 Load_board(Head);
             break;
             case 3:
-                Edit_List(Head);
+                Edit_List(&Head);
             break;
             case 4:
-                Edit_board(Head ); // 保留组员的重复选项，可改为其他功能
+                Edit_board(&Head ); // 保留组员的重复选项，可改为其他功能
             break;
             case 5:
-                Save_board(Head);
+                Save_board(&Head);
             break;
             case 6:
                 printf("Exiting program.\n");
