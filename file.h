@@ -201,6 +201,7 @@ void Edit_board(NodePtr *Head) {
 
             default:
                 printf("Invalid option.\n");
+            fflush(stdin);
                 break;
         }
     }
