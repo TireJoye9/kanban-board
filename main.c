@@ -70,10 +70,11 @@ int main(void) {
 
 
    //Kanban Board Program
+    //Ascii Art
+    printf("=====================================\n");
+    printf("         KANBAN BOARD SYSTEM         \n");
+    printf("=====================================\n\n");
     while (1) {
-        printf("=====================================\n");
-        printf("         KANBAN BOARD SYSTEM         \n");
-        printf("=====================================\n");
         menu();
         printf("Enter your choice (1 - 6): ");
         scanf("%d", &choice);
@@ -101,10 +102,17 @@ int main(void) {
                 NodePtr temp = Head;
                 Head = Head->link;
                 free(temp);
+                //Freeing all memory allocated
+                free(Head);
+                free(current);
+                free(current2);
+                free(current3);
             }
             return 0;
             default:
                 printf("Invalid choice\n");
         }
     }
+
+
 }

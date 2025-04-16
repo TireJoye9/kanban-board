@@ -16,8 +16,8 @@
 //创建具有 2 个自引用结构的结构
  typedef struct node {
 
-     char name[20]; //Each node contains a name
-     char item[3][20]; //Holds users item //Make 2d array holds max 3 items
+     char name[100]; //Each node contains a name
+     char item[3][100]; //Holds users item //Make 2d array holds max 3 items
      int number_of_items; //Mainly used to tell for loop how many times to iterate as each user has different number of items
      struct node *link;  //creates a self-referential struct is a pointer, it points to the next user
      struct node *PreviousLink;
@@ -65,6 +65,7 @@ void Print_board(NodePtr Head) {
         }
         ptr = ptr->link;
     }
+    printf("\n");
 }
 
 void Print_Display_board(NodePtr Head)
@@ -83,12 +84,10 @@ void Edit_board(NodePtr *Head) {
     char new_name[100];
     char delete_name[100];
 
-
-    while (1)
-    {
+    while (1) {
         NodePtr ptr = NULL;
-        ptr = *Head;
         bool name_found = false;
+
         printf("==== Options ====\n");
         printf("1. Edit the name of a list\n");
         printf("2. Add a new list\n");
@@ -96,117 +95,118 @@ void Edit_board(NodePtr *Head) {
         printf("4. Return to main menu\n");
         printf("Enter your option: ");
         scanf("%d", &option);
+        getchar(); // Clear leftover newline from input buffer
 
         switch (option) {
             case 1:
                 printf("Enter the name of the list to edit:\n");
-            fflush(stdin);
-            fgets(name_to_edit, 100, stdin);
-            remove_newline(name_to_edit);
-
-            while ( ptr != NULL ) {
-
-                if ((strcasecmp(ptr->name, name_to_edit) == 0)) {
-                    name_found = true;
-                    break;
-                }
-                ptr = ptr->link;
-            }
-            if (name_found) {
-                printf("Enter a new name for list '%s':  ", ptr->name);
-                fflush(stdin);
                 fgets(name_to_edit, 100, stdin);
                 remove_newline(name_to_edit);
-                //Ensure its null terminated
-                //19 is max characters that can be included, so last charaacter will always have a null
-                ptr->name[19] = '\0';
-                strcpy(ptr->name, name_to_edit);
-            }
-            else {
-                printf("Can't find list.\n");
-                return;
-            }
-            break;
-            case 2:
 
-                printf("Enter the name of the list to add:\n");
-            fflush(stdin);
-            fgets(new_name, 100, stdin);
-            remove_newline(new_name);
-
-            NodePtr NewNode = malloc(sizeof(Node));
-            if (NewNode == NULL) {
-                printf("Memory allocation error.\n");
-                return;
-            }
-            strcpy(NewNode->name, new_name);
-            NewNode->link = NULL;
-
-            if (*Head == NULL) {
-                // Empty list case
-                NewNode->PreviousLink = NULL;
-                *Head = NewNode;
-            } else {
-                // Find last node
-                NodePtr ptr = *Head;
-                while (ptr->link != NULL) {
+                ptr = *Head;
+                while (ptr != NULL) {
+                    if ((strcasecmp(ptr->name, name_to_edit) == 0)) {
+                        name_found = true;
+                        break;
+                    }
                     ptr = ptr->link;
                 }
-                ptr->link = NewNode;
-                NewNode->PreviousLink = ptr;
-            }
-            break;
+
+                if (name_found) {
+                    printf("Enter a new name for list '%s':  ", ptr->name);
+                    fgets(new_name, 100, stdin);
+                    remove_newline(new_name);
+                    //Ensure it's null-terminated
+                    //19 is max characters that can be included, so last character will always have a null
+                    new_name[19] = '\0';
+                    strcpy(ptr->name, new_name);
+                } else {
+                    printf("Can't find list.\n");
+                    return;
+                }
+                break;
+
+            case 2:
+                printf("Enter the name of the list to add:\n");
+                fgets(new_name, 100, stdin);
+                remove_newline(new_name);
+
+                NodePtr NewNode = malloc(sizeof(Node));
+                if (NewNode == NULL) {
+                    printf("Memory allocation error.\n");
+                    return;
+                }
+                strcpy(NewNode->name, new_name);
+                NewNode->link = NULL;
+
+                if (*Head == NULL) {
+                    // Empty list case
+                    NewNode->PreviousLink = NULL;
+                    *Head = NewNode;
+                } else {
+                    // Find last node
+                    ptr = *Head;
+                    while (ptr->link != NULL) {
+                        ptr = ptr->link;
+                    }
+                    ptr->link = NewNode;
+                    NewNode->PreviousLink = ptr;
+                }
+                break;
 
             case 3:
                 printf("Enter the name of the list to delete: ");
-            fflush(stdin);
-            fgets(delete_name, 100, stdin);
-            remove_newline(delete_name);
+                fgets(delete_name, 100, stdin);
+                remove_newline(delete_name);
 
-            while ( ptr != NULL ) {
-
-                if ((strcasecmp(ptr->name, delete_name) == 0)) {
-                    name_found = true;
-                    break;
-                }
-                ptr = ptr->link;
-            }
-            if (name_found) {
-                NodePtr temp = ptr;
-
-                // If the node to delete is the head, update the head pointer
-                if (ptr->PreviousLink == NULL) {
-                    *Head = ptr->link;  // Move head to next node
-                    if (*Head != NULL) {
-                        (*Head)->PreviousLink = NULL;  // Remove backward link
+                ptr = *Head;
+                name_found = false;
+                while (ptr != NULL) {
+                    if ((strcasecmp(ptr->name, delete_name) == 0)) {
+                        name_found = true;
+                        break;
                     }
+                    ptr = ptr->link;
+                }
+
+                if (name_found) {
+                    NodePtr temp = ptr;
+
+                    // If the node to delete is the head, update the head pointer
+                    if (ptr->PreviousLink == NULL) {
+                        *Head = ptr->link;  // Move head to next node
+                        if (*Head != NULL) {
+                            (*Head)->PreviousLink = NULL;  // Remove backward link
+                        }
+                    } else {
+                        // Link previous node to next node
+                        ptr->PreviousLink->link = ptr->link;
+
+                        // If there's a next node, link it back to previous node
+                        if (ptr->link != NULL) {
+                            ptr->link->PreviousLink = ptr->PreviousLink;
+                        }
+                    }
+
+                    // Free the memory
+                    free(ptr);
+                    printf("Name Deleted\n");
                 } else {
-                    // Link previous node to next node
-                    ptr->PreviousLink->link = ptr->link;
-
-                    // If there's a next node, link it back to previous node
-                    if (ptr->link != NULL) {
-                        ptr->link->PreviousLink = ptr->PreviousLink;
-                    }
+                    printf("Can't find list.\n");
                 }
+                break;
 
-                // Free the memory
-                free(ptr);
-                printf("Name Deleted\n");
-            }
-             else  {
-                printf("Can't find list.\n");
-            }
-            break;
             case 4:
                 return;
+
             default:
                 printf("Invalid option.\n");
-            break;
+            fflush(stdin);
+                break;
         }
-
     }
 }
+
 
 void Load_board(NodePtr Head) {
     char FileName[20];
