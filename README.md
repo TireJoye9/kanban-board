@@ -1,92 +1,77 @@
-# Assignment3XiujunTire
+KanBan Board CLI
+Name
+KanBan Board Clone – Command-Line Task Manager written in C.
 
+Description
+This project is a command-line KanBan board clone built entirely in C. It allows users to manage tasks through dynamic workflow stages including To Do, In Progress, and Done. Core features include adding, updating, deleting, and categorizing tasks. The program simulates real-world project tracking and iterative development workflows, making it a practical tool for understanding low-level systems programming. All task data is stored in memory using linked lists, and the application runs entirely in the terminal.
 
+Features
+Command-line interface for fast and scriptable task management. Three core workflow stages: To Do, In Progress, and Done. Ability to add, update, delete, and move tasks between stages. Task storage implemented using linked lists and dynamic memory allocation. Efficient data manipulation and real-time updates. Manual memory management with proper resource cleanup. Strengthened understanding of low-level data structures and pointers.
 
-## Getting started
+Visuals
+The program runs entirely in the terminal. A typical session displays tasks grouped by stage, with each task showing an ID, title, description, and current status. Users navigate using simple text commands such as add, move, delete, and view. No graphical interface is required.
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+Installation
+Clone the repository from GitLab using the following command:
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+git clone https://csgitlab.ucd.ie/assignment3group/assignment3xiujuntire.git
 
-## Add your files
+Navigate into the project directory:
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
+cd assignment3xiujuntire
 
-```
-cd existing_repo
-git remote add origin https://csgitlab.ucd.ie/assignment3group/assignment3xiujuntire.git
-git branch -M main
-git push -uf origin main
-```
+Compile the program using gcc or clang. For example:
 
-## Integrate with your tools
+gcc -o kanban main.c task.c kanban.c -Wall -Wextra -Werror
 
-- [ ] [Set up project integrations](https://csgitlab.ucd.ie/assignment3group/assignment3xiujuntire/-/settings/integrations)
+Run the executable:
 
-## Collaborate with your team
+./kanban
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
+No external libraries or dependencies are required beyond a standard C compiler.
 
-## Test and Deploy
+Usage
+After launching the program, you will see a menu or command prompt. Typical commands include:
 
-Use the built-in continuous integration in GitLab.
+add – Create a new task with a title and description.
+list – View all tasks organized by stage.
+move [task_id] [stage] – Move a task to To Do, In Progress, or Done.
+update [task_id] – Edit an existing task's title or description.
+delete [task_id] – Remove a task from the board.
+quit – Exit the program and automatically free all allocated memory.
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing(SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+Example workflow:
 
-***
+./kanban
 
-# Editing this README
+add "Write README" "Create documentation for the project"
+Task added to To Do.
+move 1 "In Progress"
+Task 1 moved to In Progress.
+move 1 "Done"
+Task 1 completed.
+list
+To Do: (empty)
+In Progress: (empty)
+Done: [1] Write README – Create documentation for the project
+quit
+Memory freed. Goodbye.
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thank you to [makeareadme.com](https://www.makeareadme.com/) for this template.
+Support
+For issues or questions, use the GitLab issue tracker for this project. You can also contact the project author directly via UCD email or GitLab messaging.
 
-## Suggestions for a good README
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+Roadmap
+Future improvements may include persistent storage (saving and loading tasks from a file), support for task deadlines and priorities, color-coded terminal output for different stages, and undo/redo functionality.
 
-## Name
-Choose a self-explaining name for your project.
+Contributing
+This project was developed as part of an academic assignment. Contributions are not currently open to external collaborators. However, feedback and suggestions are welcome via the GitLab issue tracker.
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+Authors and Acknowledgment
+Author: Xiujun and  Tire.
+Thank you to the teaching staff and peers who provided guidance on linked lists, dynamic memory allocation, and low-level systems programming.
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+License
+This project is for educational purposes only. No explicit license is provided for redistribution or commercial use.
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+Project Status
+Completed as a coursework assignment. No active development is planned, but the code is fully functional and serves as a learning resource for KanBan board implementation in C.
